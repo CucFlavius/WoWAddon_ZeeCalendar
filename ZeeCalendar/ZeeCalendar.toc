@@ -1,0 +1,14 @@
+## Interface: 120000
+## Title: ZeeCalendar
+## Notes:  WoW calendar replacement
+## Author: Zee (Songzee/Songzhu - Argent Dawn EU)
+## DefaultState: enabled
+## LoadOnDemand: 0
+## SavedVariables: zeecalendar_settings
+## X-eMail: cucflavius@gmail.com
+## X-Website: none
+## X-License: MIT
+## IconTexture: Interface\AddOns\ZeeCalendar\res\textures\Icon64.png
+## Version: 0.1
+
+src\code.xml

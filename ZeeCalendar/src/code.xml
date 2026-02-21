@@ -1,0 +1,39 @@
+<Ui>
+    <!-- Libraries (must load before addon code) -->
+    <Include file="libs\libs.xml" />
+
+    <!-- ZeeCalendar -->
+
+    <!-- Header -->
+    <Script file="header.lua" />
+
+    <!-- Core modules (no dependencies) -->
+    <Script file="core/utilities.lua" />
+    <Script file="core/settings.lua" />
+    <Script file="core/event_colors.lua" />
+    <Script file="core/events.lua" />
+
+    <!-- UI framework -->
+    <Script file="ui/base_view.lua" />
+    <Script file="ui/view_manager.lua" />
+    <Script file="ui/mode_switcher.lua" />
+    <Script file="ui/minimap_button.lua" />
+
+    <!-- Timeline view -->
+    <Script file="views/timeline/timeline_viewport.lua" />
+    <Script file="views/timeline/timeline_renderer.lua" />
+    <Script file="views/timeline/timeline_interactions.lua" />
+    <Script file="views/timeline/timeline_view.lua" />
+
+    <!-- Month view -->
+    <Script file="views/month/month_grid.lua" />
+    <Script file="views/month/month_navigation.lua" />
+    <Script file="views/month/month_renderer.lua" />
+    <Script file="views/month/month_view.lua" />
+
+    <!-- Settings view -->
+    <Script file="views/settings/settings_view.lua" />
+
+    <!-- Entry point (depends on everything) -->
+    <Script file="main.lua" />
+</Ui>
