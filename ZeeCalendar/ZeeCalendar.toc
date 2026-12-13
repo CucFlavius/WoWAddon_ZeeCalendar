@@ -1,4 +1,4 @@
-## Interface: 120000
+## Interface: 120005, 120007, 120107
 ## Title: ZeeCalendar
 ## Notes:  WoW calendar replacement
 ## Author: Zee (Songzee/Songzhu - Argent Dawn EU)
@@ -9,6 +9,7 @@
 ## X-Website: none
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\ZeeCalendar\res\textures\Icon64.png
-## Version: 0.1
+## Version: 1.02
+## X-Curse-Project-ID: 1468575
 
 src\code.xml

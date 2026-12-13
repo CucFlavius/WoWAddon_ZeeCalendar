@@ -1,0 +1,12 @@
+package-as: ZeeCalendar
+manual-changelog: CHANGELOG.md
+
+move-folders:
+  ZeeCalendar/ZeeCalendar: ZeeCalendar
+
+ignore:
+  - Art
+  - CHANGELOG.md
+  - Docs
+  - README.md
+  - Utils

@@ -1,0 +1,81 @@
+name: Package ZeeCalendar
+on:
+  pull_request:
+  push:
+    branches:
+      - '**'
+    tags:
+      - 'v[0-9]+.[0-9][0-9]'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release tag and source metadata
+        run: |
+          set -e
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]{2}$ ]]
+            grep -Fx "## Version: ${GITHUB_REF_NAME#v}" ZeeCalendar/ZeeCalendar.toc
+          fi
+      - name: Select preview build
+        id: preview
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/* && -n "$(git tag --points-at HEAD)" ]]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Tagged commit: the tag run builds its own preview. Use Run workflow for another preview."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build preview (no publishing)
+        if: steps.preview.outputs.enabled == 'true'
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d -l -g 12.1.7
+          pandoc: 'false'
+      - name: Verify installable ZIP
+        if: steps.preview.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lua5.1
+          python3 .github/scripts/verify-package.py --lua luac5.1
+      - name: Attach test ZIP
+        if: steps.preview.outputs.enabled == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ZeeCalendar-preview
+          path: .release/*.zip
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: curseforge-release
+    concurrency:
+      group: curseforge-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Publish to CurseForge only
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -l -g 12.1.7
+          pandoc: 'false'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      - name: Require a successful CurseForge upload
+        run: jq -e '(.id // .fileId) | numbers | . > 0' .release/cf_result.json
