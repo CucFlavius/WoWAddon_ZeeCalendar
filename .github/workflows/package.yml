@@ -54,6 +54,7 @@ jobs:
         with:
           name: ZeeCalendar-preview
           path: .release/*.zip
+          include-hidden-files: true # Only the validated ZIP glob is uploaded.
           if-no-files-found: error
 
   publish:
